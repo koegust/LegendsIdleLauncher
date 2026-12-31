@@ -1,0 +1,96 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="Instalar Legends Idle Launcher" Width="780" Height="486" WindowStartupLocation="CenterScreen" WindowStyle="None" ResizeMode="NoResize" Background="#0B1522" Foreground="#EEF4FC" FontFamily="Segoe UI" FontSize="14" UseLayoutRounding="True">
+ <Window.Resources>
+  <Style TargetType="Button">
+   <Setter Property="Cursor" Value="Hand"/><Setter Property="Background" Value="#162637"/><Setter Property="Foreground" Value="#F4D598"/>
+   <Setter Property="Padding" Value="17,8"/><Setter Property="BorderBrush" Value="#425467"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+    <Border x:Name="Edge" BorderThickness="1" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" BorderBrush="{TemplateBinding BorderBrush}">
+     <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+    </Border>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Edge" Property="BorderBrush" Value="#FFE2A0"/></Trigger>
+     <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Edge" Property="BorderBrush" Value="White"/></Trigger>
+     <Trigger Property="IsPressed" Value="True"><Setter Property="Opacity" Value=".75"/></Trigger>
+     <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".45"/></Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style TargetType="CheckBox">
+   <Setter Property="Foreground" Value="#E0E9F2"/><Setter Property="Margin" Value="0,10,0,0"/><Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="CheckBox">
+    <StackPanel Orientation="Horizontal" Background="Transparent">
+     <Border x:Name="Square" Width="17" Height="17" Background="#07101B" BorderBrush="#718394" BorderThickness="1" CornerRadius="2">
+      <Path x:Name="Tick" Visibility="Hidden" Stroke="#FFE0A0" StrokeThickness="2" Data="M2,7 L6,11 L13,4"/>
+     </Border>
+     <ContentPresenter Margin="10,0,0,0" VerticalAlignment="Center"/>
+    </StackPanel>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsChecked" Value="True"><Setter TargetName="Tick" Property="Visibility" Value="Visible"/><Setter TargetName="Square" Property="BorderBrush" Value="#D7AF65"/></Trigger>
+     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Square" Property="Background" Value="#304457"/></Trigger>
+     <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Square" Property="BorderBrush" Value="White"/></Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style TargetType="TextBlock"><Setter Property="TextWrapping" Value="Wrap"/></Style>
+ </Window.Resources>
+ <Border Background="#0B1522" BorderBrush="#927643" BorderThickness="1">
+  <Grid>
+   <Grid.ColumnDefinitions><ColumnDefinition Width="262"/><ColumnDefinition/></Grid.ColumnDefinitions>
+   <Image x:Name="Landscape" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality"/>
+   <Border><Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#AE081525"/><GradientStop Color="#200B172A" Offset=".48"/><GradientStop Color="#FA07111E" Offset="1"/></LinearGradientBrush></Border.Background></Border>
+   <Image x:Name="Logo" Width="133" Height="148" VerticalAlignment="Top" Margin="0,26,0,0" RenderOptions.BitmapScalingMode="HighQuality"/>
+   <StackPanel VerticalAlignment="Bottom" Margin="24,0,24,32">
+    <TextBlock Text="L A U N C H E R" HorizontalAlignment="Center" Foreground="#F3CF85" FontWeight="Bold"/>
+    <TextBlock x:Name="Version" HorizontalAlignment="Center" Margin="0,6,0,0" Foreground="#B7CADF" FontSize="12"/>
+   </StackPanel>
+   <Grid Grid.Column="1" Margin="32,38,32,22">
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+    <StackPanel>
+     <TextBlock x:Name="Step" Foreground="#E9BF70" FontSize="12" FontWeight="SemiBold"/>
+     <TextBlock x:Name="Title" FontFamily="Georgia" FontSize="26" Foreground="#FFF0D0" Margin="0,9,0,16"/>
+    </StackPanel>
+    <StackPanel Grid.Row="1" x:Name="Intro">
+     <TextBlock x:Name="Description" LineHeight="23" FontSize="15"/>
+     <Border Margin="0,24,0,0" Background="#121F30" BorderBrush="#314457" BorderThickness="1" Padding="16">
+      <StackPanel><TextBlock Text="Antes de começar" FontWeight="SemiBold" Foreground="#F6D48D"/>
+       <TextBlock x:Name="Details" Foreground="#BECDDE" Margin="0,6,0,0" LineHeight="21"/>
+      </StackPanel>
+     </Border>
+    </StackPanel>
+    <StackPanel Grid.Row="1" x:Name="Options" Visibility="Collapsed">
+     <TextBlock Text="Pasta de instalação" FontWeight="SemiBold"/>
+     <DockPanel Margin="0,8,0,6">
+      <Button DockPanel.Dock="Right" x:Name="Browse" Content="Procurar…" Margin="8,0,0,0"/>
+      <TextBox x:Name="PathBox" FontSize="12" ToolTip="{Binding RelativeSource={RelativeSource Self}, Path=Text}" Background="#07101B" BorderBrush="#40536B" Foreground="White" CaretBrush="White" VerticalContentAlignment="Center" Padding="7,0" AutomationProperties.Name="Pasta de instalação"/>
+     </DockPanel>
+     <TextBlock x:Name="Space" FontSize="12" Foreground="#ABBDD2"/>
+     <Border Height="1" Background="#2C3D50" Margin="0,17,0,5"/>
+     <CheckBox x:Name="Desktop" IsChecked="True" Content="Criar atalho na área de trabalho"/>
+     <CheckBox x:Name="Menu" IsChecked="True" Content="Criar atalho no menu Iniciar"/>
+     <CheckBox x:Name="Startup" Content="Iniciar com o Windows"/>
+    </StackPanel>
+    <StackPanel Grid.Row="1" x:Name="Progress" Visibility="Collapsed" VerticalAlignment="Center">
+     <TextBlock x:Name="Stage" Margin="0,0,0,12"/>
+     <ProgressBar x:Name="Bar" Height="8" Foreground="#EDC77A" Background="#213249" BorderThickness="0"/>
+     <TextBlock Text="Mantenha a internet conectada até o término da instalação." Foreground="#B4C8DA" Margin="0,14,0,0"/>
+    </StackPanel>
+    <StackPanel Grid.Row="1" x:Name="Done" Visibility="Collapsed">
+     <TextBlock x:Name="Result" LineHeight="22"/><CheckBox x:Name="Launch" Content="Abrir o launcher agora" IsChecked="True" Margin="0,22,0,0"/>
+    </StackPanel>
+    <TextBlock Grid.Row="2" x:Name="Message" Foreground="#FFC18F" FontSize="13" Margin="0,0,0,10"/>
+    <Border Grid.Row="3" BorderThickness="0,1,0,0" BorderBrush="#344455" Padding="0,17,0,0">
+     <DockPanel LastChildFill="False">
+      <Button x:Name="Cancel" Content="Cancelar"/>
+      <Button x:Name="Next" DockPanel.Dock="Right" MinWidth="132" Foreground="#081421" FontWeight="SemiBold" BorderBrush="#F4CF86" IsDefault="True">
+       <Button.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#FFE2A0"/><GradientStop Color="#D2A257" Offset="1"/></LinearGradientBrush></Button.Background>
+      </Button>
+      <Button x:Name="Back" DockPanel.Dock="Right" Content="Voltar" Margin="0,0,10,0" Visibility="Collapsed"/>
+     </DockPanel>
+    </Border>
+   </Grid>
+   <Border Grid.ColumnSpan="2" x:Name="Drag" Height="34" VerticalAlignment="Top" Background="Transparent"/>
+   <Button x:Name="Close" Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Top" Background="Transparent" BorderBrush="Transparent" Content="×" FontSize="20" Padding="12,3" AutomationProperties.Name="Fechar"/>
+  </Grid>
+ </Border>
+</Window>

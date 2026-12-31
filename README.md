@@ -19,13 +19,15 @@
 ## Primeiros passos
 
 1. [Baixe o instalador para Windows](https://github.com/koegust/LegendsIdleLauncher/releases/latest/download/LegendsIdleLauncher-win-Setup.exe). É o único arquivo necessário.
-2. Execute **LegendsIdleLauncher-win-Setup.exe**. O instalador inclui o .NET e verifica o Microsoft Edge WebView2. Mantenha a internet conectada.
-3. Abra **Legends Idle Launcher** pela área de trabalho ou pelo menu Iniciar. Clique em **Jogar** e entre na sua conta do jogo.
+2. Execute **LegendsIdleLauncher-win-Setup.exe**. Escolha uma pasta nova ou vazia, marque os atalhos desejados e clique em **Instalar**. O instalador inclui o .NET e verifica o Microsoft Edge WebView2. Mantenha a internet conectada.
+3. Ao concluir, marque **Abrir o launcher agora** e clique em **Finalizar**. Clique em **Jogar** e entre na sua conta do jogo.
 4. Clique em **Começar** para explorar a barra de ferramentas. O guia também fica em **Configurações → Suporte**.
 
 > O instalador ainda não tem assinatura digital. O Windows pode mostrar um aviso de editor desconhecido. Confira a origem e o SHA-256 nas notas da versão antes de executar o arquivo.
 
-Se a v0.1.0 ofereceu **Reparar** antes da primeira instalação, cancele e baixe a versão atual. Preserve a pasta de dados do jogador.
+Se você já tem a v0.1.1, abra o launcher e clique em **Atualizar** quando solicitado. A atualização mantém a pasta atual.
+
+![Opções de instalação](docs/Lancamentos/Instalador-0.1.2.png)
 
 ## Durante a partida
 

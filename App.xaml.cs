@@ -20,6 +20,8 @@ public partial class App : Application
             return;
         }
 
+        // Only the primary instance should create a window during startup.
+        StartupUri = new Uri("src/Shell/MainWindow.xaml", UriKind.Relative);
         _listener = ThreadPool.RegisterWaitForSingleObject(_activate, (_, _) =>
             Dispatcher.InvokeAsync(() => (MainWindow as LegendsIdleLauncher.MainWindow)?.RestoreLauncher()),
             null, Timeout.Infinite, false);

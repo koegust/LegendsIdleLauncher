@@ -25,10 +25,12 @@ try {
     $notesPath = & "$root\scripts\Notas.ps1" -Notas $Notas -Pasta (Split-Path $app -Parent)
     # Velopack instala em LocalAppData/packId. LegendsIdleLauncher e reservado para dados do usuario.
     $packId = 'LegendsIdleLauncherApp'
-    & $vpk pack --releaseNotes $notesPath --runtime win-x64 --framework webview2 --shortcuts Desktop,StartMenuRoot --channel win --splashImage Assets\Setup.png --splashProgressColor '#E5BE70' --packAuthors koegust --packId $packId --packTitle 'Legends Idle Launcher' --packVersion $Versao --packDir $app --outputDir $output --icon Assets\Launcher.ico --mainExe LegendsIdleLauncher.exe --noPortable
+    & $vpk pack --releaseNotes $notesPath --runtime win-x64 --framework webview2 --shortcuts None --channel win --splashImage Assets\Setup.png --splashProgressColor '#E5BE70' --packAuthors koegust --packId $packId --packTitle 'Legends Idle Launcher' --packVersion $Versao --packDir $app --outputDir $output --icon Assets\Launcher.ico --mainExe LegendsIdleLauncher.exe --noPortable
     if ($LASTEXITCODE) { throw 'Falha ao criar o pacote.' }
     # Preservar o link de download publico independentemente do nome interno.
-    Rename-Item -LiteralPath (Join-Path $output "$packId-win-Setup.exe") -NewName 'LegendsIdleLauncher-win-Setup.exe'
+    $engine = Join-Path $output "$packId-win-Setup.exe"
+    & "$PSScriptRoot\Installer\Build.ps1" -Engine $engine -App $app -Version $Versao -OutputFile (Join-Path $output 'LegendsIdleLauncher-win-Setup.exe')
+    Remove-Item -LiteralPath $engine
     $manifest = Join-Path $output 'assets.win.json'
     $assets = Get-Content -LiteralPath $manifest -Raw | ConvertFrom-Json
     foreach ($asset in $assets) {
