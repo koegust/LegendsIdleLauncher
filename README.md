@@ -1,4 +1,4 @@
-﻿<p align="center">
+<p align="center">
   <img src="docs/Lancamentos/Capa.png" width="100%" alt="Legends Idle Launcher · Jogo, Wiki e lives na mesma janela.">
 </p>
 
@@ -23,7 +23,9 @@
 3. Abra **Legends Idle Launcher** pela área de trabalho ou pelo menu Iniciar. Clique em **Jogar** e entre na sua conta do jogo.
 4. Clique em **Começar** para explorar a barra de ferramentas. O guia também fica em **Configurações → Suporte**.
 
-> O instalador da v0.1.0 ainda não tem assinatura digital. O Windows pode mostrar um aviso de editor desconhecido. Confira a origem e o SHA-256 nas notas da versão antes de executar o arquivo.
+> O instalador ainda não tem assinatura digital. O Windows pode mostrar um aviso de editor desconhecido. Confira a origem e o SHA-256 nas notas da versão antes de executar o arquivo.
+
+Se a v0.1.0 ofereceu **Reparar** antes da primeira instalação, cancele e baixe a versão atual. Preserve a pasta de dados do jogador.
 
 ## Durante a partida
 

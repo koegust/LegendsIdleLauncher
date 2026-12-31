@@ -23,8 +23,19 @@ try {
     dotnet publish LegendsIdleLauncher.csproj -c Release -r win-x64 --self-contained true -o $app "-p:Version=$Versao" "-p:LauncherFeed=$Canal" "-p:DiscordAppId=$DiscordAppId" -p:IncludeSourceRevisionInInformationalVersion=false -p:SatelliteResourceLanguages=pt-BR -p:DebugType=None -p:DebugSymbols=false -warnaserror
     if ($LASTEXITCODE) { throw 'Falha na compilacao.' }
     $notesPath = & "$root\scripts\Notas.ps1" -Notas $Notas -Pasta (Split-Path $app -Parent)
-    & $vpk pack --releaseNotes $notesPath --runtime win-x64 --framework webview2 --shortcuts Desktop,StartMenuRoot --channel win --splashImage Assets\Setup.png --splashProgressColor '#E5BE70' --packAuthors koegust --packId LegendsIdleLauncher --packTitle 'Legends Idle Launcher' --packVersion $Versao --packDir $app --outputDir $output --icon Assets\Launcher.ico --mainExe LegendsIdleLauncher.exe --noPortable
+    # Velopack instala em LocalAppData/packId. LegendsIdleLauncher e reservado para dados do usuario.
+    $packId = 'LegendsIdleLauncherApp'
+    & $vpk pack --releaseNotes $notesPath --runtime win-x64 --framework webview2 --shortcuts Desktop,StartMenuRoot --channel win --splashImage Assets\Setup.png --splashProgressColor '#E5BE70' --packAuthors koegust --packId $packId --packTitle 'Legends Idle Launcher' --packVersion $Versao --packDir $app --outputDir $output --icon Assets\Launcher.ico --mainExe LegendsIdleLauncher.exe --noPortable
     if ($LASTEXITCODE) { throw 'Falha ao criar o pacote.' }
+    # Preservar o link de download publico independentemente do nome interno.
+    Rename-Item -LiteralPath (Join-Path $output "$packId-win-Setup.exe") -NewName 'LegendsIdleLauncher-win-Setup.exe'
+    $manifest = Join-Path $output 'assets.win.json'
+    $assets = Get-Content -LiteralPath $manifest -Raw | ConvertFrom-Json
+    foreach ($asset in $assets) {
+        if ($asset.Type -eq 'Installer') { $asset.RelativeFileName = 'LegendsIdleLauncher-win-Setup.exe' }
+        if (!(Test-Path -LiteralPath (Join-Path $output $asset.RelativeFileName))) { throw 'Artefato ausente.' }
+    }
+    [IO.File]::WriteAllText($manifest, (ConvertTo-Json -InputObject @($assets | ForEach-Object { $_ }) -Compress))
     Write-Output "Pacotes locais em $output"
 }
 finally { Pop-Location }
