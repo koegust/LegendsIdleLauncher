@@ -1,0 +1,232 @@
+<UserControl x:Class="LegendsIdleLauncher.ToolsPanel"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Background="{StaticResource Rail}" Foreground="{StaticResource Text}" FontFamily="{StaticResource Body}" FontSize="13">
+    <UserControl.Resources>
+        <Geometry x:Key="IconExtension">M3 4 H9 A3 3 0 1 1 15 4 H20 V10 A3 3 0 1 1 20 16 V21 H14 A3 3 0 1 0 8 21 H3 V15 A3 3 0 1 0 3 9 Z</Geometry>
+        <Geometry x:Key="PackageRefresh">M20 10 A8 8 0 0 0 6 6 L4 9 M4 4 V9 H9 M4 14 A8 8 0 0 0 18 18 L20 15 M20 20 V15 H15</Geometry>
+        <Geometry x:Key="PackageUndo">M4 4 V10 H10 M4 10 A8.5 8.5 0 1 1 6 18 M12 8 V13 L15 15</Geometry>
+        <Geometry x:Key="PackageAdd">M2 6 Q2 4 4 4 H9 L12 7 H20 Q22 7 22 9 V18 Q22 20 20 20 H4 Q2 20 2 18 Z M9 13 H15 M12 10 V16</Geometry>
+        <Geometry x:Key="PackageFolder">M2 6 Q2 4 4 4 H9 L12 7 H20 Q22 7 22 9 V18 Q22 20 20 20 H4 Q2 20 2 18 Z M2 10 H22</Geometry>
+        <Geometry x:Key="PackageZip">M5 2 H15 L20 7 V22 H5 Z M15 2 V7 H20 M9 3 H11 M11 6 H13 M9 9 H11 M11 12 H13 M9 15 H12 V19 H9 Z</Geometry>
+        <Style x:Key="PackageAction" TargetType="Button">
+            <Setter Property="FocusVisualStyle" Value="{StaticResource LauncherFocus}"/>
+            <Setter Property="Foreground" Value="{StaticResource Gold}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource Rule}"/>
+            <Setter Property="Background" Value="#12F5C779"/>
+            <Setter Property="Height" Value="35"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Surface" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="5">
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <Path Data="{TemplateBinding Tag}" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.55" Width="15" Height="15" Stretch="Uniform" VerticalAlignment="Center" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                                <ContentPresenter Margin="8,0,0,0" VerticalAlignment="Center"/>
+                                <Path x:Name="Down" Data="M0 0 L4 4 8 0" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.4" VerticalAlignment="Center" Margin="10,2,0,0" Visibility="Collapsed"/>
+                            </StackPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="Tag" Value="{StaticResource PackageRefresh}"><Setter TargetName="Down" Property="Visibility" Value="Visible"/></Trigger>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Surface" Property="BorderBrush" Value="{StaticResource Gold}"/><Setter TargetName="Surface" Property="Background" Value="#29F5C779"/></Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Surface" Property="BorderBrush" Value="{StaticResource Gold}"/></Trigger>
+                            <Trigger Property="IsPressed" Value="True"><Setter TargetName="Surface" Property="Opacity" Value=".65"/></Trigger>
+                            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Surface" Property="Opacity" Value=".55"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="UpdateButton" TargetType="Button" BasedOn="{StaticResource PackageAction}">
+            <Setter Property="Content" Value="Atualizar"/>
+            <Setter Property="Tag" Value="{StaticResource PackageRefresh}"/>
+        </Style>
+        <Style x:Key="RevertButton" TargetType="Button" BasedOn="{StaticResource PackageAction}">
+            <Setter Property="Content" Value="Reverter"/>
+            <Setter Property="Tag" Value="{StaticResource PackageUndo}"/>
+            <Setter Property="Foreground" Value="{StaticResource Text}"/>
+            <Setter Property="Background" Value="#45060D18"/>
+            <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
+            <Setter Property="Width" Value="112"/>
+            <Setter Property="Margin" Value="8,0,0,0"/>
+        </Style>
+        <DataTemplate x:Key="PackageState">
+            <Border x:Name="Pill" Background="#25374A" CornerRadius="10" Padding="7,3">
+                <StackPanel Orientation="Horizontal">
+                    <Ellipse x:Name="Dot" Width="6" Height="6" Fill="{StaticResource Muted}" Margin="0,0,5,0"/>
+                    <TextBlock x:Name="State" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource Muted}" Text="Desativada"/>
+                </StackPanel>
+            </Border>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding}" Value="True">
+                    <Setter TargetName="Pill" Property="Background" Value="#133833"/>
+                    <Setter TargetName="Dot" Property="Fill" Value="{StaticResource Ready}"/>
+                    <Setter TargetName="State" Property="Foreground" Value="{StaticResource Ready}"/>
+                    <Setter TargetName="State" Property="Text" Value="Ativada"/>
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+        <DataTemplate x:Key="ExtensionCard">
+            <Border Background="{StaticResource TitleBar}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="5" Padding="13" Margin="0,0,0,10">
+                <StackPanel>
+                    <CheckBox IsEnabled="{Binding Available}" IsChecked="{Binding Enabled, Mode=OneWay}" Click="ToggleExtension" Margin="0" AutomationProperties.Name="{Binding Name}">
+                        <DockPanel>
+                            <Border Background="{StaticResource Tile}" Width="42" Height="42" CornerRadius="5" Margin="0,0,12,0">
+                                <Grid>
+                                    <Path Data="{StaticResource IconExtension}" Stroke="{StaticResource Gold}" StrokeThickness="1.5" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <Path.Style>
+                                            <Style TargetType="Path">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Icon}" Value="{x:Null}"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Path.Style>
+                                    </Path>
+                                    <Image Source="{Binding Icon}" Width="32" Height="32" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                </Grid>
+                            </Border>
+                            <StackPanel VerticalAlignment="Center" ToolTip="{Binding Folder}">
+                                <TextBlock Text="{Binding Name}" TextWrapping="Wrap" FontWeight="Bold" FontSize="15" Foreground="{Binding Accent}"/>
+                                <WrapPanel Margin="0,5,0,0">
+                                    <TextBlock Text="{Binding Version}" VerticalAlignment="Center" FontSize="12" Margin="0,0,9,0" Foreground="{StaticResource Muted}"/>
+                                    <ContentPresenter Content="{Binding Enabled}" ContentTemplate="{StaticResource PackageState}"/>
+                                </WrapPanel>
+                            </StackPanel>
+                        </DockPanel>
+                    </CheckBox>
+                    <DockPanel LastChildFill="False" Margin="0,10,0,0">
+                        <Button DockPanel.Dock="Right" Content="Remover" Click="RemoveExtension" ToolTip="Retirar da lista e manter a pasta" Foreground="{StaticResource Muted}" FontSize="12"/>
+                        <Button DockPanel.Dock="Right" Content="Abrir" Click="OpenPopup" Visibility="{Binding CanOpen}" Foreground="{StaticResource Gold}"/>
+                    </DockPanel>
+                    <DockPanel Margin="0,12,0,0">
+                        <Button DockPanel.Dock="Right" Style="{StaticResource RevertButton}" Click="RestorePackage" Visibility="{Binding CanRestore}"/>
+                        <Button Style="{StaticResource UpdateButton}" Click="UpdatePackage"/>
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+        <Style x:Key="ToolItem" TargetType="Button" BasedOn="{StaticResource BaseButton}">
+            <Setter Property="Background" Value="{StaticResource TitleBar}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Margin" Value="0,0,0,11"/>
+            <Setter Property="Padding" Value="13,14"/>
+            <Setter Property="ContentTemplate">
+                <Setter.Value>
+                    <DataTemplate>
+                        <DockPanel>
+                            <Border Width="38" Height="38" Background="{StaticResource Tile}" CornerRadius="5" Margin="0,0,13,0">
+                                <Path Style="{StaticResource Icon}" Stroke="{StaticResource Gold}" Data="{Binding Symbol}"/>
+                            </Border>
+                            <Path DockPanel.Dock="Right" Data="M0,0 L5,5 0,10" Stroke="{StaticResource Gold}" StrokeThickness="1.5" VerticalAlignment="Center" Margin="5,0,2,0"/>
+                            <StackPanel VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{Binding Title}" Foreground="{StaticResource Light}" FontWeight="SemiBold" FontSize="14"/>
+                                    <Ellipse Width="8" Height="8" Fill="#FF505F" Margin="8,0,0,0">
+                                        <Ellipse.Style>
+                                            <Style TargetType="Ellipse">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Title}" Value="Extensões">
+                                                        <Setter Property="Visibility" Value="{Binding UpdateDot, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Ellipse.Style>
+                                    </Ellipse>
+                                </StackPanel>
+                                <TextBlock Text="{Binding Hint}" Foreground="{StaticResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                            </StackPanel>
+                        </DockPanel>
+                    </DataTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+    <Border BorderBrush="{StaticResource Rule}" BorderThickness="1,0,0,0">
+        <DockPanel Margin="17,12,7,14">
+            <Border DockPanel.Dock="Top" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" Padding="0,0,0,11" Margin="0,0,9,14">
+                <DockPanel>
+                    <Button x:Name="Back" Content="←" Click="GoBack" Padding="7,4" Margin="0,0,6,0" AutomationProperties.Name="Voltar às ferramentas"/>
+                    <Button DockPanel.Dock="Right" Content="×" FontSize="18" Click="ClosePanel" AutomationProperties.Name="Fechar ferramentas"/>
+                    <TextBlock x:Name="Title" Style="{StaticResource Heading}" FontSize="20" VerticalAlignment="Center" Margin="0"/>
+                </DockPanel>
+            </Border>
+            <ScrollViewer x:Name="Scroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,10,0">
+                <StackPanel>
+                    <StackPanel x:Name="MenuPage">
+                        <TextBlock Text="Escolha a ferramenta que deseja usar." Foreground="{StaticResource Muted}" Margin="0,0,0,16" TextWrapping="Wrap"/>
+                        <StackPanel x:Name="Items"/>
+                    </StackPanel>
+                    <StackPanel x:Name="StatsPage">
+                        <TextBlock Text="TEMPO COM O JOGO ABERTO" Style="{StaticResource Label}"/>
+                        <Border Background="{StaticResource TitleBar}" Padding="16" Margin="0,15,0,18" BorderThickness="1" BorderBrush="{StaticResource Line}" CornerRadius="5">
+                            <StackPanel>
+                                <TextBlock Text="Sessão atual" Foreground="{StaticResource Muted}"/>
+                                <TextBlock x:Name="Session" FontSize="26" FontWeight="SemiBold" Margin="0,6" Foreground="{StaticResource Light}"/>
+                                <TextBlock x:Name="Total" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
+                        <TextBlock Text="ÚLTIMOS 7 DIAS" Style="{StaticResource Label}" Margin="0,0,0,12"/>
+                        <StackPanel x:Name="Chart"/>
+                        <TextBlock Text="Inclui o tempo em segundo plano. Não mede atividade no jogo nem recompensas." TextWrapping="Wrap" Foreground="{StaticResource Muted}" Margin="0,16,0,0"/>
+                        <TextBlock x:Name="StatsWarning" TextWrapping="Wrap" Foreground="{StaticResource Gold}"/>
+                    </StackPanel>
+                    <StackPanel x:Name="ExtensionsPage">
+                        <StackPanel x:Name="GameExtensions" Visibility="Collapsed">
+                            <Border BorderBrush="#64314E" BorderThickness="1" CornerRadius="7" Padding="14" Margin="0,0,0,12">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                        <GradientStop Color="#2C182B" Offset="0"/>
+                                        <GradientStop Color="#101925" Offset="1"/>
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                                <StackPanel>
+                                    <CheckBox x:Name="PinkSwitch" Margin="0" IsEnabled="False" Click="TogglePinkward" AutomationProperties.Name="PINKWARD">
+                                        <DockPanel>
+                                            <Border Background="#140E18" BorderBrush="#52304A" BorderThickness="1" CornerRadius="6" Width="48" Height="48" Margin="0,0,12,0">
+                                                <Image x:Name="PinkIcon" Width="36" Height="36" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                            </Border>
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Text="PINKWARD" Foreground="#FF91BD" FontWeight="Bold" FontSize="16"/>
+                                                <WrapPanel Margin="0,5,0,0">
+                                                    <TextBlock x:Name="PinkVersion" VerticalAlignment="Center" Foreground="{StaticResource Muted}" FontSize="12" Margin="0,0,9,0"/>
+                                                    <ContentPresenter x:Name="PinkState" Content="{Binding IsChecked, ElementName=PinkSwitch}" ContentTemplate="{StaticResource PackageState}"/>
+                                                </WrapPanel>
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </CheckBox>
+                                    <DockPanel Margin="0,15,0,0">
+                                        <Button DockPanel.Dock="Right" x:Name="PinkRestore" Style="{StaticResource RevertButton}" Click="RestorePackage" Visibility="Collapsed"/>
+                                        <Button x:Name="PinkUpdate" Style="{StaticResource UpdateButton}" Click="UpdatePackage"/>
+                                    </DockPanel>
+                                    <Button x:Name="PinkDownload" Visibility="Collapsed" Style="{StaticResource BaseButton}" Background="#16372F" Foreground="{StaticResource Ready}" BorderBrush="#296854" BorderThickness="1" Padding="8,9" Margin="0,10,0,0" Click="DownloadPinkward"/>
+                                    <TextBlock x:Name="PinkStatus" Foreground="{StaticResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,10,0,0">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Style.Triggers>
+                                                    <Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed"/></Trigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                        <StackPanel x:Name="ExtensionCards"/>
+                        <Button Content="Adicionar pasta" Click="AddExtension" Style="{StaticResource PackageAction}" Tag="{StaticResource PackageAdd}" Height="40" Background="{StaticResource TitleBar}" BorderBrush="{StaticResource Line}"/>
+                        <TextBlock x:Name="ExtensionNotice" TextWrapping="Wrap" Foreground="{StaticResource Gold}" Margin="0,10,0,0"/>
+                        <Grid x:Name="ExtensionHost" Height="1" Opacity="0" IsHitTestVisible="False"/>
+                    </StackPanel>
+                    <StackPanel x:Name="MixerPage">
+                        <TextBlock Text="Os mesmos controles do Multiview." Foreground="{StaticResource Muted}" Margin="0,0,0,15"/>
+                        <StackPanel x:Name="Mixer"/>
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+        </DockPanel>
+    </Border>
+</UserControl>

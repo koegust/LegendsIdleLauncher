@@ -1,0 +1,23 @@
+<Project>
+  <!-- Somente o Debug na árvore de desenvolvimento. A sessão executa uma cópia. -->
+  <PropertyGroup>
+    <OutputPath>bin\Dev\</OutputPath>
+    <DefineConstants>$(DefineConstants);LOCAL_BUILDS</DefineConstants>
+  </PropertyGroup>
+  <Target Name="IndexLocalBuild" AfterTargets="Build" Condition="'$(DesignTimeBuild)' != 'true' and '$(IsCrossTargetingBuild)' != 'true'">
+    <ItemGroup>
+      <LocalPayload Include="$(TargetDir)*.exe;$(TargetDir)*.dll;$(TargetDir)*.json;$(TargetDir)teste.html;$(TargetDir)runtimes\**\*;$(TargetDir)Backgrounds\**\*;$(TargetDir)Assets\**\*" />
+    </ItemGroup>
+    <GetFileHash Files="@(LocalPayload)" Algorithm="SHA256">
+      <Output TaskParameter="Items" ItemName="LocalHashed"/>
+    </GetFileHash>
+    <ItemGroup>
+      <LocalHashed Update="@(LocalHashed)">
+        <LocalPath>$([MSBuild]::MakeRelative('$(TargetDir)', '%(FullPath)'))</LocalPath>
+      </LocalHashed>
+    </ItemGroup>
+    <WriteLinesToFile File="$(TargetDir)build.tmp" Overwrite="true" Encoding="UTF-8"
+                      Lines="@(LocalHashed->'%(FileHash)|%(LocalPath)')" />
+    <Move SourceFiles="$(TargetDir)build.tmp" DestinationFiles="$(TargetDir)build.list"/>
+  </Target>
+</Project>

@@ -1,0 +1,52 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.17763.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Version>0.1.0</Version>
+    <StartupObject>LegendsIdleLauncher.Program</StartupObject>
+    <ApplicationIcon>Assets\Launcher.ico</ApplicationIcon>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Using Remove="System.Windows.Forms;System.Drawing" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4443.33" />
+    <PackageReference Include="NAudio.Wasapi" Version="2.2.1" />
+    <PackageReference Include="DiscordRichPresence" Version="1.6.1.70" />
+    <PackageReference Include="Velopack" Version="1.2.161" />
+    <AssemblyMetadata Include="LauncherFeed" Value="$(LauncherFeed)" />
+    <AssemblyMetadata Include="DiscordAppId" Value="$(DiscordAppId)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Remove="src\Updates\UpdateSplash.cs" />
+    <None Include="$(IntermediateOutputPath)LegendsIdleTransition.exe" Link="LegendsIdleTransition.exe"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Resource Include="Assets\Launcher.ico" />
+    <Resource Include="Assets\LegendsIdle.png" />
+    <Resource Include="Assets\LegendsIdleMark.png" />
+    <Resource Include="Assets\Fonts\*.ttf" />
+    <None Update="Assets\Fonts\*-OFL.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Referencias\Runeterra\??-*.jpg;Referencias\Runeterra\??-*.png" TargetPath="Backgrounds\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Assets\Web\teste.html" LogicalName="Launcher.StartPage" />
+    <None Update="Assets\Web\teste.html" TargetPath="teste.html" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <!-- Runs outside the directory being replaced, using the Windows .NET Framework. -->
+  <Target Name="BuildUpdateSplash" BeforeTargets="CoreCompile"
+          Inputs="src\Updates\UpdateSplash.cs;Assets\Launcher.ico;Assets\LegendsIdleMark.png;$(MSBuildProjectFullPath)"
+          Outputs="$(IntermediateOutputPath)LegendsIdleTransition.exe">
+    <PropertyGroup>
+      <FrameworkDir>$(SystemRoot)\Microsoft.NET\Framework64\v4.0.30319</FrameworkDir>
+    </PropertyGroup>
+    <ItemGroup><SplashLogo Include="Assets\LegendsIdleMark.png" LogicalName="LegendsIdleMark.png" /></ItemGroup>
+    <Csc Resources="@(SplashLogo)" Sources="src\Updates\UpdateSplash.cs" TargetType="winexe"
+         NoStandardLib="true" NoConfig="true" Optimize="true" Deterministic="true"
+         References="$(FrameworkDir)\mscorlib.dll;$(FrameworkDir)\System.dll;$(FrameworkDir)\System.Drawing.dll;$(FrameworkDir)\System.Windows.Forms.dll"
+         Win32Icon="Assets\Launcher.ico" OutputAssembly="$(IntermediateOutputPath)LegendsIdleTransition.exe" />
+  </Target>
+  <Import Project="scripts\Local.targets" Condition="'$(Configuration)' == 'Debug' and Exists('scripts\Local.targets') and '$(LauncherFeed)' == '' and '$(RuntimeIdentifier)' == ''" />
+</Project>

@@ -1,0 +1,8 @@
+﻿bin/
+obj/
+.vs/
+.idea/
+*.user
+*.suo
+*.WebView2/
+*.log

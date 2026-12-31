@@ -1,0 +1,812 @@
+<Window x:Class="LegendsIdleLauncher.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:LegendsIdleLauncher"
+        Icon="/Assets/Launcher.ico" ResizeMode="CanMinimize" Width="1100" Height="660" MinWidth="730" MinHeight="450"
+        Background="{StaticResource Night}" Foreground="{StaticResource Text}"
+        FontFamily="{StaticResource Body}" FontSize="14" UseLayoutRounding="True"
+        WindowStartupLocation="CenterScreen" Loaded="OnLoaded" PreviewKeyDown="OnKey">
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="34" ResizeBorderThickness="6" GlassFrameThickness="0"
+                      CornerRadius="0" UseAeroCaptionButtons="False"/>
+    </WindowChrome.WindowChrome>
+    <Grid x:Name="Frame" ClipToBounds="True">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <Border x:Name="RevealEdge" WindowChrome.IsHitTestVisibleInChrome="True" Height="5" Background="{StaticResource Night}" Visibility="Collapsed"
+                MouseEnter="RevealHeader" ToolTip="Mostrar barra e abas">
+            <Border Width="54" Height="3" CornerRadius="1.5" Background="{StaticResource Gold}"/>
+        </Border>
+        <StackPanel x:Name="HeaderStack" VerticalAlignment="Top" Panel.ZIndex="2" Background="{StaticResource Rail}">
+        <Border x:Name="Caption" BorderThickness="0,0,0,1" BorderBrush="{StaticResource Line}" Background="{StaticResource TitleBar}">
+            <DockPanel Height="38" SizeChanged="ResizeCaption">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="0,4,5,2" WindowChrome.IsHitTestVisibleInChrome="True">
+                    <StackPanel x:Name="SessionButtons" Orientation="Horizontal" Visibility="Collapsed">
+                    <Button x:Name="ToolsButton" Click="ToggleTools" Padding="7,0" Margin="0,0,4,0" ToolTip="Ferramentas"
+                            IsEnabled="{Binding IsEnabled, ElementName=LivesButton}" AutomationProperties.Name="Ferramentas">
+                        <StackPanel Orientation="Horizontal">
+                            <Grid>
+                                <Path Style="{StaticResource Icon}" Data="M1,1 H7 V7 H1 Z M11,1 H17 V7 H11 Z M1,11 H7 V17 H1 Z M11,11 H17 V17 H11 Z" Stroke="{StaticResource Gold}" Width="16"/>
+                                <Ellipse Width="9" Height="9" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-3,-4,0" Fill="#FF505F" Stroke="{StaticResource TitleBar}" Visibility="{Binding UpdateDot, ElementName=Tools}" ToolTip="Atualização da PINKWARD disponível"/>
+                            </Grid>
+                            <TextBlock x:Name="ToolsCaption" Text="Ferramentas" Margin="6,0,0,0" FontSize="12" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="LivesButton" Click="ToggleLives" Padding="8,0" Margin="0,0,6,0" ToolTip="Central de lives" AutomationProperties.Name="Lives">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Stroke="{StaticResource Gold}" StrokeThickness="1.4" StrokeLineJoin="Round" VerticalAlignment="Center"
+                                  Data="M1,2 H17 V13 H1 Z M6,16 H12 M7,5 L12,7.5 7,10 Z"/>
+                            <TextBlock x:Name="LivesCaption" Text="Lives" Margin="7,0,0,0" FontSize="12" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                    <StackPanel x:Name="GameTools" Orientation="Horizontal" Visibility="Collapsed">
+                        <Border Background="{StaticResource Night}" BorderBrush="{StaticResource Line}" BorderThickness="1"
+                                CornerRadius="7" Margin="3,1" Height="28" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal">
+                                <Button x:Name="ZoomMinus" Style="{StaticResource ZoomControl}" Click="ZoomOut" ToolTip="Diminuir zoom" AutomationProperties.Name="Diminuir zoom">
+                                    <Path Data="M1,5 H11" Stroke="{Binding Foreground, ElementName=ZoomMinus}" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Height="11"/>
+                                </Button>
+                                <Border Width="1" Height="12" Background="{StaticResource Line}"/>
+                                <Button x:Name="ZoomCenter" Style="{StaticResource ZoomControl}" Width="68" Click="ZoomReset" ToolTip="Restaurar zoom para 100%" AutomationProperties.Name="Restaurar zoom para 100%">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Path Data="M10,5.5 A4.5,4.5 0 1 1 1,5.5 A4.5,4.5 0 1 1 10,5.5 M9,9 L13,13"
+                                              Stroke="{StaticResource Gold}" StrokeThickness="1.4" StrokeEndLineCap="Round" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                        <TextBlock Text="{Binding Value, ElementName=Zoom, StringFormat='{}{0:F0}%'}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource Light}" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                                <Border Width="1" Height="12" Background="{StaticResource Line}"/>
+                                <Button x:Name="ZoomPlus" Style="{StaticResource ZoomControl}" Click="ZoomIn" ToolTip="Aumentar zoom" AutomationProperties.Name="Aumentar zoom">
+                                    <Path Data="M1,5 H11 M6,0 V10" Stroke="{Binding Foreground, ElementName=ZoomPlus}" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Height="11"/>
+                                </Button>
+                            </StackPanel>
+                        </Border>
+                        <Button Style="{StaticResource CaptionButton}" Margin="10,0,0,0" x:Name="GameOptions" Content="&#xE713;" Click="GameSettings" ToolTip="Configurações" AutomationProperties.Name="Configurações do jogo"/>
+                    </StackPanel>
+                    <ToggleButton x:Name="Bell" Width="34" ToolTip="Notificações" AutomationProperties.Name="Notificações">
+                        <Grid>
+                            <Path Stroke="{StaticResource Gold}" StrokeThickness="1.4" StrokeLineJoin="Round" Data="{StaticResource FlyoutBell}"/>
+                            <Ellipse x:Name="Unread" Width="9" Height="9" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-2,-2,0" Fill="#FF505F" Stroke="{StaticResource TitleBar}" Visibility="Collapsed"/>
+                        </Grid>
+                    </ToggleButton>
+                    <Popup x:Name="Inbox" PlacementTarget="{Binding ElementName=Bell}" Placement="Bottom" VerticalOffset="5" HorizontalOffset="-155"
+                           StaysOpen="False" AllowsTransparency="True" Opened="InboxOpened" IsOpen="{Binding IsChecked, ElementName=Bell, Mode=TwoWay}">
+                        <Border Width="344" MaxHeight="380" Style="{StaticResource Flyout}">
+                            <DockPanel>
+                                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                                    <Button DockPanel.Dock="Right" x:Name="ClearAlerts" Content="Limpar" Click="ClearInbox" Foreground="{StaticResource Gold}" FontSize="12"/>
+                                    <Path Style="{StaticResource FlyoutIcon}" Data="{StaticResource FlyoutBell}"/>
+                                    <TextBlock Text="Notificações" Style="{StaticResource FlyoutHeading}"/>
+                                </DockPanel>
+                                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                    <StackPanel x:Name="Alerts"/>
+                                </ScrollViewer>
+                            </DockPanel>
+                        </Border>
+                    </Popup>
+                    <ToggleButton x:Name="MetricsButton" ToolTip="Desempenho · FPS, ping, CPU e GPU"
+                                  AutomationProperties.Name="Desempenho" Padding="8,0">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="M0,9 H4 L7,2 11,15 14,9 H18" Stroke="{StaticResource Gold}" StrokeLineJoin="Round" StrokeThickness="1.5" VerticalAlignment="Center"/>
+                            <UniformGrid x:Name="MetricValues" Rows="1" Width="0" TextElement.FontSize="12" Typography.NumeralAlignment="Tabular">
+                                <UniformGrid.Resources>
+                                    <Style TargetType="Border">
+                                        <Setter Property="Visibility" Value="{Binding Child.Visibility, RelativeSource={RelativeSource Self}}"/>
+                                        <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
+                                        <Setter Property="BorderThickness" Value="1,0,0,0"/>
+                                        <Setter Property="VerticalAlignment" Value="Center"/>
+                                    </Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="TextAlignment" Value="Center"/>
+                                        <Setter Property="VerticalAlignment" Value="Center"/>
+                                        <Setter Property="Foreground" Value="{StaticResource Light}"/>
+                                    </Style>
+                                </UniformGrid.Resources>
+                                <Border><TextBlock x:Name="FpsValue" Visibility="Collapsed"/></Border>
+                                <Border><TextBlock x:Name="PingValue" Visibility="Collapsed"/></Border>
+                                <Border><TextBlock x:Name="CpuValue" Visibility="Collapsed"/></Border>
+                                <Border><TextBlock x:Name="GpuValue" Visibility="Collapsed"/></Border>
+                            </UniformGrid>
+                        </StackPanel>
+                    </ToggleButton>
+                    <Popup x:Name="MetricsPopup" PlacementTarget="{Binding ElementName=MetricsButton}" Placement="Bottom"
+                           IsOpen="{Binding IsChecked, ElementName=MetricsButton, Mode=TwoWay}" StaysOpen="False" AllowsTransparency="True" VerticalOffset="5">
+                        <Border Width="286" Style="{StaticResource Flyout}">
+                            <StackPanel>
+                                <DockPanel Margin="0,0,0,14">
+                                    <Path Style="{StaticResource FlyoutIcon}" Data="M1,11 H6 L9,3 14,18 17,11 H23"/>
+                                    <TextBlock Text="Desempenho" Style="{StaticResource FlyoutHeading}"/>
+                                </DockPanel>
+                                <Border Height="1" Background="{StaticResource Line}"/>
+                                <CheckBox x:Name="FpsSwitch" Content="FPS da interface" Foreground="{StaticResource Light}" Click="ChangeMetrics" Margin="0,16,0,5"/>
+                                <TextBlock Text="Quadros por segundo do launcher." FontSize="12" Foreground="{StaticResource Muted}"/>
+                                <Border Height="1" Background="{StaticResource Line}" Margin="0,13"/>
+                                <CheckBox x:Name="PingSwitch" Content="Ping da conexão" Foreground="{StaticResource Light}" Click="ChangeMetrics" Margin="0,0,0,5"/>
+                                <TextBlock Text="Latência até 1.1.1.1 a cada 5 segundos." TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource Muted}"/>
+                                <Border Height="1" Background="{StaticResource Line}" Margin="0,13"/>
+                                <CheckBox x:Name="CpuSwitch" Content="CPU" Foreground="{StaticResource Light}" Click="ChangeMetrics" Margin="0,0,0,5"/>
+                                <TextBlock Text="Uso total do processador." FontSize="12" Foreground="{StaticResource Muted}"/>
+                                <Border Height="1" Background="{StaticResource Line}" Margin="0,13"/>
+                                <CheckBox x:Name="GpuSwitch" Content="GPU" Foreground="{StaticResource Light}" Click="ChangeMetrics" Margin="0,0,0,5"/>
+                                <TextBlock Text="Uso do mecanismo gráfico mais ativo." TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource Muted}"/>
+                            </StackPanel>
+                        </Border>
+                    </Popup>
+                    <Button x:Name="FoldButton" Visibility="Collapsed" Style="{StaticResource CaptionButton}" Click="FoldHeader" ToolTip="Recolher barra e abas" AutomationProperties.Name="Recolher barra e abas">
+                        <Path x:Name="FoldIcon" Data="M1,10 L7,4 13,10" Stroke="{StaticResource Gold}" StrokeThickness="1.6" StrokeLineJoin="Round"/>
+                    </Button>
+                    <Button Style="{StaticResource CaptionButton}" x:Name="Expand" Content="&#xE740;" Click="ToggleScreen" ToolTip="Tela cheia (F11)" AutomationProperties.Name="Tela cheia"/>
+                    </StackPanel>
+                    <StackPanel x:Name="WindowButtons" Orientation="Horizontal">
+                    <Button Style="{StaticResource CaptionButton}" Content="&#xE921;" Click="Minimize" ToolTip="Minimizar" AutomationProperties.Name="Minimizar"/>
+                    <Button Style="{StaticResource CaptionButton}" x:Name="MaxButton" Visibility="Collapsed" Content="&#xE922;" Click="Maximize" ToolTip="Maximizar" AutomationProperties.Name="Maximizar ou restaurar"/>
+                    <Button Style="{StaticResource CaptionButton}" Content="&#xE8BB;" Click="CloseWindow" ToolTip="Fechar" AutomationProperties.Name="Fechar"/>
+                    </StackPanel>
+                </StackPanel>
+                <ContentControl x:Name="CaptionLogo" Template="{StaticResource LegendMark}" Width="30" Height="30" Margin="8,0,6,0" Focusable="False"/>
+                <TextBlock x:Name="CaptionText" Style="{StaticResource Label}" VerticalAlignment="Center" Text="LEGENDS IDLE  —  LAUNCHER"/>
+                <TextBlock x:Name="VersionText" Margin="10,0,0,0" FontSize="11" Foreground="{StaticResource Muted}" VerticalAlignment="Center"/>
+            </DockPanel>
+        </Border>
+        <Border x:Name="WorkspaceTabs" Visibility="Collapsed" WindowChrome.IsHitTestVisibleInChrome="True" Background="{StaticResource Rail}"
+                BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" x:Name="ReopenButton" Click="ReopenSite" Visibility="Collapsed"
+                        Padding="12,4" Foreground="{StaticResource Gold}" ToolTip="Reabrir última aba fechada"
+                        AutomationProperties.Name="Reabrir última aba fechada">
+                    <Path Style="{StaticResource Icon}" Stroke="{StaticResource Gold}" Width="17" Height="17"
+                          Data="M3 4 V10 H9 M3 10 A9 9 0 1 1 5 18 M12 7 V12 L16 14"/>
+                </Button>
+                <RadioButton x:Name="PrimaryTab" GroupName="Workspace" Style="{StaticResource WorkspaceTab}" IsChecked="True"
+                             AutomationProperties.Name="Jogo">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Data="{StaticResource IconGamepad}" Style="{StaticResource Icon}"
+                              Stroke="{Binding Foreground, ElementName=PrimaryTab}" Width="16" Height="16" Margin="0,0,9,0"/>
+                        <TextBlock Text="Jogo" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </RadioButton>
+                <RadioButton x:Name="MultiTab" GroupName="Workspace" Style="{StaticResource WorkspaceTab}" AutomationProperties.Name="Multiview">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Data="{StaticResource IconLive}" Style="{StaticResource Icon}" Stroke="{Binding Foreground, ElementName=MultiTab}"
+                              Width="16" Height="16" Margin="0,0,9,0"/>
+                        <TextBlock Text="Multiview" VerticalAlignment="Center"/>
+                        <Border Background="{StaticResource Line}" CornerRadius="4" Padding="5,1" Margin="9,0,0,0">
+                            <TextBlock x:Name="OpenChannelCount" FontSize="11" VerticalAlignment="Center"/>
+                        </Border>
+                        <Button x:Name="CloseMulti" Width="22" Height="22" Margin="8,-2,-11,-2" Click="EndMultiview"
+                                Template="{StaticResource CloseWorkspaceTab}" Cursor="Hand" ToolTip="Encerrar todas as lives"
+                                AutomationProperties.Name="Encerrar todas as lives"/>
+                    </StackPanel>
+                </RadioButton>
+                <ScrollViewer x:Name="SiteStrip" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"
+                              Visibility="Collapsed" Focusable="False">
+                    <StackPanel x:Name="SiteTabs" Orientation="Horizontal"/>
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
+        </StackPanel>
+        <Grid Grid.Row="1">
+        <DockPanel x:Name="Workspace">
+        <Border x:Name="NetworkNotice" DockPanel.Dock="Top" Background="{StaticResource Rail}" Padding="14,7" Visibility="Collapsed">
+            <TextBlock Text="O Windows não detectou uma rede. Verifique sua conexão." TextWrapping="Wrap"
+                       HorizontalAlignment="Center" Foreground="{StaticResource Warning}" FontSize="12"/>
+        </Border>
+        <Grid>
+            <Grid x:Name="PrimaryView">
+            <DockPanel>
+                <Border x:Name="AuthorizationBar" DockPanel.Dock="Top" Background="{StaticResource TitleBar}"
+                        Padding="14,6" Visibility="Collapsed" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1">
+                    <DockPanel>
+                        <Button x:Name="AuthorizationBack" DockPanel.Dock="Right" Click="ReturnFromAuthorization"
+                                Foreground="{StaticResource Gold}" Padding="12,6" Content="Voltar ao jogo"/>
+                        <Button x:Name="BrowserVoteFallback" DockPanel.Dock="Right" Click="OpenTopIdle" Visibility="Collapsed"
+                                Foreground="{StaticResource Gold}" Padding="12,6" Content="Abrir TopIdle no navegador"/>
+                        <TextBlock x:Name="AuthorizationStatus" FontSize="13" Foreground="{StaticResource Light}"
+                                   VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,10,0"/>
+                    </DockPanel>
+                </Border>
+                <Grid x:Name="Host" Visibility="Hidden"/>
+            </DockPanel>
+            <Grid x:Name="Lobby">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="20*" MinWidth="180" MaxWidth="242"/>
+                    <ColumnDefinition Width="80*"/>
+                </Grid.ColumnDefinitions>
+                <Border x:Name="HomeRail" Background="{StaticResource Rail}" BorderBrush="{StaticResource Line}" BorderThickness="0,0,1,0">
+                    <Grid Margin="10,0">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="24*" MaxHeight="174"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="12*" MinHeight="62"/>
+                        </Grid.RowDefinitions>
+                        <Viewbox Margin="2,4" Stretch="Uniform" AutomationProperties.Name="Legends Idle">
+                            <Rectangle Width="110" Height="100">
+                                <Rectangle.Fill>
+                                    <ImageBrush ImageSource="/Assets/LegendsIdle.png" Viewbox="0.13333,0,0.73334,1" Stretch="Uniform"/>
+                                </Rectangle.Fill>
+                                <Rectangle.OpacityMask>
+                                    <RadialGradientBrush RadiusX="0.52" RadiusY="0.52">
+                                        <GradientStop Color="White" Offset="0.82"/>
+                                        <GradientStop Color="Transparent" Offset="1"/>
+                                    </RadialGradientBrush>
+                                </Rectangle.OpacityMask>
+                            </Rectangle>
+                        </Viewbox>
+                        <Border Grid.Row="1" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="0,14,0,0">
+                            <Grid>
+                            <ListBox x:Name="MenuList" Background="Transparent" BorderThickness="0" Padding="0"
+                                     ScrollViewer.HorizontalScrollBarVisibility="Disabled" SelectionChanged="SwitchPage">
+                                <ListBoxItem Tag="{StaticResource IconOverview}" Content="Visão geral"/>
+                                <ListBoxItem Tag="{StaticResource IconNotes}" AutomationProperties.Name="Atualizações">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="Atualizações"/>
+                                        <Ellipse x:Name="UpdateBadge" Width="7" Height="7" Margin="6,0,0,0" Fill="{StaticResource Failure}" Visibility="Collapsed" ToolTip="Nova versão disponível"/>
+                                    </StackPanel>
+                                </ListBoxItem>
+                                <ListBoxItem Tag="{StaticResource IconPeople}" Content="Comunidade"/>
+                                <ListBoxItem Tag="{StaticResource IconSettings}" Content="Configurações"/>
+                            </ListBox>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </Border>
+                <DockPanel x:Name="PageHost" Grid.Column="1">
+                    <Border x:Name="Footer" DockPanel.Dock="Bottom" BorderThickness="0,1,0,0" BorderBrush="{StaticResource Rule}" Padding="24,14" Background="{StaticResource Night}">
+                        <Grid MaxWidth="900">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="40*" MaxWidth="340"/>
+                                <ColumnDefinition Width="60*"/>
+                            </Grid.ColumnDefinitions>
+                            <Button x:Name="Play" Style="{StaticResource Launch}" Content="JOGAR" IsEnabled="False" Click="OnPlay"/>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="18,0,0,0">
+                                <Grid Margin="0" VerticalAlignment="Center">
+                                    <Border Height="1" Background="{StaticResource Rule}" Opacity="0.65"/>
+                                    <Border HorizontalAlignment="Center" Padding="14,0" Background="{StaticResource Night}">
+                                        <DockPanel>
+                                            <Grid Width="26" Height="26" VerticalAlignment="Center" Margin="0,0,11,0">
+                                                <Ellipse Fill="{Binding Fill, ElementName=Indicator}" Opacity="0.10"/>
+                                                <Ellipse Width="19" Height="19" Stroke="{Binding Fill, ElementName=Indicator}" Opacity="0.5"/>
+                                                <Path x:Name="Indicator" Data="M5,0 L10,5 5,10 0,5 Z" Fill="{StaticResource Muted}"
+                                                      VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                                            </Grid>
+                                            <TextBlock x:Name="Status" VerticalAlignment="Center" TextWrapping="Wrap" FontSize="14"
+                                                       Foreground="{StaticResource Text}" FontWeight="SemiBold"/>
+                                        </DockPanel>
+                                    </Border>
+                                </Grid>
+                                <Button HorizontalAlignment="Center" x:Name="ReadNotes" Content="Ver novidades" Click="OpenSection" Tag="1" Visibility="Collapsed" FontSize="12" Padding="8,2" Foreground="{StaticResource Gold}"/>
+                                <ProgressBar x:Name="DownloadBar" ValueChanged="ShowDownloadPercent" Height="5" Margin="0,6,0,0" Visibility="Collapsed" Minimum="0" Maximum="100"
+                                             AutomationProperties.Name="Progresso da atualização" Background="{StaticResource Line}" Foreground="{StaticResource Gold}" BorderThickness="0"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                    <Grid x:Name="Landscape" ClipToBounds="True" Background="{StaticResource Night}">
+                        <Rectangle x:Name="Incoming" Opacity="0" IsHitTestVisible="False"/>
+                        <Rectangle Fill="{StaticResource Scrim}"/>
+                        <Rectangle Fill="{StaticResource Shade}"/>
+                        <Grid x:Name="Pages">
+                            <Grid x:Name="Overview" Margin="24,0,24,20">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="68*"/>
+                                    <RowDefinition Height="32*" MinHeight="94" MaxHeight="126"/>
+                                </Grid.RowDefinitions>
+                                <Viewbox HorizontalAlignment="Left" MaxHeight="238" Margin="6,10,0,10">
+                                    <StackPanel Width="775" Margin="0,0,0,41">
+                                        <TextBlock Text="B E M - V I N D O ,   I N V O C A D O R" Style="{StaticResource Label}" FontSize="14" Margin="2,0,0,17"/>
+                                        <TextBlock FontFamily="{StaticResource Titles}" FontWeight="Bold" FontSize="54" Foreground="{StaticResource Light}" LineHeight="59" LineStackingStrategy="BlockLineHeight">Sua lenda<LineBreak/><Run Foreground="{StaticResource Gold}">começa aqui.</Run></TextBlock>
+                                    </StackPanel>
+                                </Viewbox>
+                                <UniformGrid Grid.Row="1" Rows="1" MaxWidth="1190" Margin="-6,0" VerticalAlignment="Center">
+                                    <Button x:Name="UpdatesCard" CommandParameter="{StaticResource IconBook}" Style="{StaticResource Card}" Tag="1" Click="OpenSection"
+                                            AutomationProperties.Name="Atualizações" AutomationProperties.HelpText="Ver versão">
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Style="{StaticResource Label}" Text="N O V I D A D E S" FontSize="10"/>
+                                            <TextBlock Text="Atualizações" Foreground="{StaticResource Light}" FontSize="17" FontWeight="SemiBold" Margin="0,4"/>
+                                            <TextBlock Text="Ver versão" Foreground="{StaticResource Muted}" FontSize="12"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button x:Name="CommunityCard" CommandParameter="{StaticResource IconShield}" Style="{StaticResource Card}" Tag="2" Click="OpenSection"
+                                            AutomationProperties.Name="Comunidade" AutomationProperties.HelpText="Compartilhar jogo">
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Style="{StaticResource Label}" Text="C O N V I T E" FontSize="10"/>
+                                            <TextBlock Text="Comunidade" Foreground="{StaticResource Light}" FontSize="17" FontWeight="SemiBold" Margin="0,4"/>
+                                            <TextBlock Text="Compartilhar jogo" Foreground="{StaticResource Muted}" FontSize="12"/>
+                                        </StackPanel>
+                                    </Button>
+                                </UniformGrid>
+                            </Grid>
+                            <ScrollViewer Visibility="Collapsed" Background="{StaticResource Dim}" VerticalScrollBarVisibility="Visible" Padding="26,22">
+                                <StackPanel MaxWidth="840">
+                                    <TextBlock Style="{StaticResource Heading}" FontSize="24" Text="Atualizações"/>
+                                    <Border x:Name="ReleaseCard" Visibility="Collapsed" Padding="18,16" Margin="0,16,0,0" CornerRadius="4"
+                                            Background="{StaticResource Rail}" BorderThickness="1" BorderBrush="{StaticResource Rule}">
+                                        <StackPanel>
+                                            <TextBlock Text="ATUALIZAÇÃO OBRIGATÓRIA" Foreground="{StaticResource Gold}" FontSize="11" FontWeight="Bold"/>
+                                            <TextBlock x:Name="ReleaseTitle" FontSize="20" FontWeight="SemiBold" Margin="0,6,0,10" TextWrapping="Wrap"/>
+                                            <TextBlock x:Name="ReleaseNotes" TextWrapping="Wrap" LineHeight="21" Foreground="{StaticResource Text}"/>
+                                            <TextBlock x:Name="ReleaseAction" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,12,0,0"/>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Padding="18" Background="{StaticResource Rail}" BorderBrush="{StaticResource Rule}" BorderThickness="1" Margin="0,16,0,0">
+                                        <StackPanel>
+                                            <TextBlock Text="Versão instalada" Foreground="{StaticResource Muted}"/>
+                                            <TextBlock Text="{Binding Text, ElementName=VersionText}" Foreground="{StaticResource Gold}" FontSize="22" FontWeight="SemiBold"/>
+                                            <TextBlock Text="Jogo integrado, Multiview para Twitch e Kick, Wiki e suporte a extensões." TextWrapping="Wrap" Margin="0,8,0,0"/>
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+                            </ScrollViewer>
+                            <Grid Background="{StaticResource Dim}" Visibility="Collapsed">
+                                <Border Style="{StaticResource Detail}">
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource Heading}" Text="Comunidade"/>
+                                        <TextBlock Text="Convide amigos para jogar"/>
+                                        <TextBlock x:Name="GameLink" Foreground="{StaticResource Gold}" Margin="0,12"/>
+                                        <Button x:Name="CopyButton" Content="Copiar link do jogo" Click="CopyLink" HorizontalAlignment="Left" Background="{StaticResource Active}"/>
+                                        <TextBlock x:Name="CopyStatus" Margin="0,10,0,0"/>
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+                            <DockPanel x:Name="SettingsLayout" Visibility="Collapsed" Background="#84081320" SizeChanged="ResizeSettings">
+                                <DockPanel.Resources>
+                                    <Style x:Key="OptionCard" TargetType="Border">
+                                        <Setter Property="Background" Value="{StaticResource Glass}"/>
+                                        <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
+                                        <Setter Property="BorderThickness" Value="1"/>
+                                        <Setter Property="Padding" Value="18,15"/>
+                                        <Setter Property="Margin" Value="0,0,0,10"/>
+                                    </Style>
+                                    <Style x:Key="Hint" TargetType="TextBlock">
+                                        <Setter Property="TextWrapping" Value="Wrap"/>
+                                        <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+                                        <Setter Property="FontSize" Value="12"/>
+                                        <Setter Property="Margin" Value="0,5,0,0"/>
+                                    </Style>
+                                    <Style x:Key="StatusHint" TargetType="TextBlock" BasedOn="{StaticResource Hint}">
+                                        <Style.Triggers>
+                                            <Trigger Property="Text" Value="">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                            </Trigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                    <Style x:Key="ChoiceButton" TargetType="Button" BasedOn="{StaticResource BaseButton}">
+                                        <Setter Property="Background" Value="{StaticResource Active}"/>
+                                        <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
+                                        <Setter Property="Foreground" Value="{StaticResource Gold}"/>
+                                        <Setter Property="Width" Value="172"/>
+                                        <Setter Property="Height" Value="36"/>
+                                        <Setter Property="Margin" Value="10,0,0,0"/>
+                                        <Setter Property="ToolTip" Value="Clique para alternar"/>
+                                    </Style>
+                                </DockPanel.Resources>
+                                <Border x:Name="SettingsRail" Width="238" DockPanel.Dock="Left" Background="{StaticResource Rail}" BorderBrush="{StaticResource Line}" BorderThickness="0,0,1,0" Padding="18,0">
+                                    <DockPanel>
+                                        <TextBlock x:Name="SettingsHeading" DockPanel.Dock="Top" Text="Configurações" Style="{StaticResource Heading}" FontSize="18" Margin="12,28,0,21"/>
+                                        <StackPanel x:Name="SettingsActions" DockPanel.Dock="Bottom" Margin="0,12,0,18">
+                                            <Button x:Name="GameNavigation" Click="LeaveSettings" Height="40" BorderBrush="{StaticResource Line}" Margin="0,0,0,10">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <Path Data="M8,1 L2,7 8,13 M2,7 H17" Stroke="{StaticResource Gold}" StrokeThickness="1.5" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                                                    <TextBlock x:Name="BackLabel" Text="Voltar ao início" VerticalAlignment="Center"/>
+                                                </StackPanel>
+                                            </Button>
+                                            <Button x:Name="SaveSettings" Click="SavePreferences" Height="40" Padding="4,0" Background="{StaticResource Metal}" Foreground="{StaticResource PlayInk}" FontWeight="SemiBold" Content="Salvar configurações"/>
+                                            <Button x:Name="Reset" Click="ResetPreferences" Margin="0,8,0,0" Height="40" Foreground="{StaticResource Gold}" Content="Restaurar padrões"/>
+                                        </StackPanel>
+                                        <ListBox x:Name="SettingsNav" Background="Transparent" BorderThickness="0" Padding="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" SelectionChanged="SelectSettingsGroup">
+                                            <ListBoxItem Tag="{StaticResource IconSettings}" Content="Geral"/>
+                                            <ListBoxItem Tag="{StaticResource IconGamepad}" Content="Jogo"/>
+                                            <ListBoxItem Content="Desempenho"><ListBoxItem.Tag><Geometry>M1,12 H6 L10,2 14,21 18,12 H23</Geometry></ListBoxItem.Tag></ListBoxItem>
+                                            <ListBoxItem Content="Atalhos"><ListBoxItem.Tag>
+                                                <Geometry>M2 5 H22 V19 H2 Z M5 9 H6 M9 9 H10 M13 9 H14 M17 9 H18 M5 12 H6 M9 12 H10 M13 12 H14 M17 12 H18 M8 15 H16</Geometry>
+                                            </ListBoxItem.Tag></ListBoxItem>
+                                            <ListBoxItem Content="Suporte"><ListBoxItem.Tag>
+                                                <Geometry>M3 13 V11 A9 9 0 0 1 21 11 V17 Q21 22 16 22 H12 M3 11 H7 V18 H3 Z M21 11 H17 V18 H21 Z</Geometry>
+                                            </ListBoxItem.Tag></ListBoxItem>
+                                            <ListBoxItem Tag="{StaticResource IconBook}" Content="Sobre"/>
+                                        </ListBox>
+                                    </DockPanel>
+                                </Border>
+                                <ScrollViewer x:Name="SettingsPage" VerticalScrollBarVisibility="Auto" Padding="36,40,36,24">
+                                    <StackPanel MaxWidth="880">
+                                        <TextBlock Text="P R E F E R Ê N C I A S" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource Gold}" Margin="0,0,0,9"/>
+                                        <TextBlock x:Name="GroupTitle" Style="{StaticResource Heading}" FontSize="32" Margin="0,0,0,6"/>
+                                        <TextBlock x:Name="GroupHint" Foreground="{StaticResource Muted}" TextWrapping="Wrap" FontSize="13" Margin="0,0,0,20"/>
+                                        <Grid x:Name="SettingsGroups">
+                                            <StackPanel Visibility="Collapsed">
+                                                <Border Style="{StaticResource OptionCard}">
+                                                    <CheckBox x:Name="StartWindows" Margin="0" AutomationProperties.Name="Iniciar com o Windows" Click="ChangeStartup">
+                                                        <StackPanel>
+                                                            <TextBlock Text="Iniciar com o Windows" Foreground="{StaticResource Light}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                                            <TextBlock Style="{StaticResource Hint}" Text="Abra o launcher ao entrar na sua conta do Windows."/>
+                                                        </StackPanel>
+                                                    </CheckBox>
+                                                </Border>
+                                                <Border Style="{StaticResource OptionCard}">
+                                                    <CheckBox Margin="0" x:Name="StartHidden" IsEnabled="{Binding IsChecked, ElementName=StartWindows}" Click="ChangeStartup" AutomationProperties.Name="Iniciar na bandeja">
+                                                        <StackPanel VerticalAlignment="Center">
+                                                            <TextBlock Text="Iniciar na bandeja" TextWrapping="Wrap" Foreground="{StaticResource Light}" FontWeight="SemiBold" />
+                                                            <TextBlock Style="{StaticResource Hint}" Text="Ao entrar no Windows, mantenha o launcher na bandeja até abrir pelo ícone." />
+                                                        </StackPanel>
+                                                    </CheckBox>
+                                                </Border>
+                                                <Border Style="{StaticResource OptionCard}">
+                                                    <DockPanel>
+                                                        <Button DockPanel.Dock="Right" x:Name="ExitMode" Style="{StaticResource ChoiceButton}" Click="NextChoice" AutomationProperties.Name="Ao fechar" />
+                                                        <StackPanel VerticalAlignment="Center">
+                                                            <TextBlock Text="Ao fechar" TextWrapping="Wrap" Foreground="{StaticResource Light}" FontWeight="SemiBold" />
+                                                            <TextBlock Style="{StaticResource Hint}" Text="Escolha o que acontece ao clicar no X." />
+                                                        </StackPanel>
+                                                    </DockPanel>
+                                                </Border>
+                                                <Border Style="{StaticResource OptionCard}">
+                                                    <CheckBox Margin="0" x:Name="News" AutomationProperties.Name="Novidades e extensões">
+                                                        <StackPanel VerticalAlignment="Center">
+                                                            <TextBlock Text="Novidades e extensões" TextWrapping="Wrap" Foreground="{StaticResource Light}" FontWeight="SemiBold" />
+                                                            <TextBlock Style="{StaticResource Hint}" Text="Receba avisos no sino. Atualizações obrigatórias continuam ativas." />
+                                                        </StackPanel>
+                                                    </CheckBox>
+                                                </Border>
+                                                <Border Style="{StaticResource OptionCard}">
+                                                    <CheckBox x:Name="ToTray" Margin="0" AutomationProperties.Name="Minimizar para a bandeja">
+                                                        <StackPanel>
+                                                            <TextBlock Text="Minimizar para a bandeja" Foreground="{StaticResource Light}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                                            <TextBlock Style="{StaticResource Hint}" Text="Clique duas vezes no ícone da bandeja para voltar."/>
+                                                        </StackPanel>
+                                                    </CheckBox>
+                                                </Border>
+                                                <Border Style="{StaticResource OptionCard}">
+                                                    <StackPanel>
+                                                        <TextBlock Text="Atualizações obrigatórias" Foreground="{StaticResource Light}" FontWeight="SemiBold"/>
+                                                        <TextBlock x:Name="UpdateHint" Style="{StaticResource Hint}"/>
+                                                        <Button x:Name="CheckLauncher" Content="Ver atualizações" Click="CheckLauncherNow" HorizontalAlignment="Left" Margin="0,8,0,0" Foreground="{StaticResource Gold}"/>
+                                                    </StackPanel>
+                                                </Border>
+                                                <Border Style="{StaticResource OptionCard}">
+                                                    <StackPanel>
+                                                        <Button Content="Restaurar som" Click="RepairAudio" HorizontalAlignment="Left" Foreground="{StaticResource Gold}"/>
+                                                        <TextBlock x:Name="RepairHint" Style="{StaticResource Hint}" Text="Recupere o áudio das sessões ativas do launcher no mixer do Windows."/>
+                                                    </StackPanel>
+                                                </Border>
+                                                <Border Style="{StaticResource OptionCard}">
+                                                    <StackPanel>
+                                                        <CheckBox x:Name="DiscordSwitch" Margin="0" Foreground="{StaticResource Light}">
+                                                            <TextBlock Text="Mostrar atividade no Discord" TextWrapping="Wrap" FontWeight="SemiBold"/>
+                                                        </CheckBox>
+                                                        <TextBlock Style="{StaticResource Hint}" Text="Exibe Legends Idle e o tempo da sessão enquanto o jogo estiver aberto."/>
+                                                        <StackPanel x:Name="DiscordSetup" Margin="0,10,0,0">
+                                                            <TextBlock Text="ID público do aplicativo Discord" FontSize="12" Foreground="{StaticResource Muted}"/>
+                                                            <TextBox x:Name="DiscordId" MaxLength="20" Margin="0,6,0,0" Padding="8,6" Background="{StaticResource Night}" BorderBrush="{StaticResource Line}" Foreground="{StaticResource Light}" CaretBrush="{StaticResource Gold}"/>
+                                                        </StackPanel>
+                                                        <TextBlock x:Name="DiscordHint" Style="{StaticResource Hint}"/>
+                                                    </StackPanel>
+                                                </Border>
+                                            </StackPanel>
+                                            <StackPanel Visibility="Collapsed">
+                                                <Border Style="{StaticResource OptionCard}">
+                                                    <DockPanel>
+                                                        <Button DockPanel.Dock="Right" x:Name="DisplayMode" Style="{StaticResource ChoiceButton}" Click="NextChoice" AutomationProperties.Name="Ao abrir o jogo" />
+                                                        <StackPanel VerticalAlignment="Center">
+                                                            <TextBlock Text="Ao abrir o jogo" TextWrapping="Wrap" Foreground="{StaticResource Light}" FontWeight="SemiBold" />
+                                                            <TextBlock Style="{StaticResource Hint}" Text="Escolha o modo de exibição inicial." />
+                                                        </StackPanel>
+                                                    </DockPanel>
+                                                </Border>
+                                                <Border Style="{StaticResource OptionCard}">
+                                                    <DockPanel>
+                                                        <Button DockPanel.Dock="Right" x:Name="DisplayTarget" Style="{StaticResource ChoiceButton}" Click="NextChoice" AutomationProperties.Name="Monitor preferencial" />
+                                                        <StackPanel VerticalAlignment="Center">
+                                                            <TextBlock Text="Monitor preferencial" TextWrapping="Wrap" Foreground="{StaticResource Light}" FontWeight="SemiBold" />
+                                                            <TextBlock Style="{StaticResource Hint}" Text="Se estiver desconectado, será usada a tela disponível." />
+                                                        </StackPanel>
+                                                    </DockPanel>
+                                                </Border>
+                                                <Border Style="{StaticResource OptionCard}">
+                                                    <CheckBox x:Name="Remember" Margin="0" AutomationProperties.Name="Lembrar tamanho e posição">
+                                                        <StackPanel>
+                                                            <TextBlock Text="Lembrar tamanho e posição" Foreground="{StaticResource Light}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                                            <TextBlock Style="{StaticResource Hint}" Text="Restaure a janela do jogo como você a deixou."/>
+                                                        </StackPanel>
+                                                    </CheckBox>
+                                                </Border>
+                                                <Border BorderBrush="{StaticResource Rule}" Padding="22,22,22,18" Style="{StaticResource OptionCard}">
+                                                    <StackPanel>
+                                                        <DockPanel>
+                                                            <TextBlock DockPanel.Dock="Right" Foreground="{StaticResource Gold}" FontWeight="SemiBold" Text="{Binding Value, ElementName=Zoom, StringFormat='{}{0:F0}%'}"/>
+                                                            <TextBlock Text="Zoom do jogo" Foreground="{StaticResource Light}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                                        </DockPanel>
+                                                        <Slider x:Name="Zoom" Margin="0,14,0,5" Minimum="50" Maximum="200" TickFrequency="5" IsSnapToTickEnabled="True" ValueChanged="SliderChanged" AutomationProperties.Name="Zoom do jogo"/>
+                                                        <DockPanel TextElement.Foreground="{StaticResource Muted}" TextElement.FontSize="11">
+                                                            <TextBlock DockPanel.Dock="Right" Text="200%"/>
+                                                            <TextBlock Text="50%"/>
+                                                        </DockPanel>
+                                                    </StackPanel>
+                                                </Border>
+                                                <Border Style="{StaticResource OptionCard}">
+                                                    <CheckBox Margin="0" x:Name="FoldOnFull" AutomationProperties.Name="Recolher a barra no F11">
+                                                        <StackPanel VerticalAlignment="Center">
+                                                            <TextBlock Text="Recolher a barra no F11" TextWrapping="Wrap" Foreground="{StaticResource Light}" FontWeight="SemiBold" />
+                                                            <TextBlock Style="{StaticResource Hint}" Text="Mova o mouse até o topo para revelar os controles." />
+                                                        </StackPanel>
+                                                    </CheckBox>
+                                                </Border>
+                                                <Border Style="{StaticResource OptionCard}">
+                                                    <CheckBox Margin="0" x:Name="AskRefresh" AutomationProperties.Name="Confirmar antes de recarregar">
+                                                        <StackPanel VerticalAlignment="Center">
+                                                            <TextBlock Text="Confirmar antes de recarregar" TextWrapping="Wrap" Foreground="{StaticResource Light}" FontWeight="SemiBold" />
+                                                            <TextBlock Style="{StaticResource Hint}" Text="Peça confirmação ao pressionar F5 durante a partida." />
+                                                        </StackPanel>
+                                                    </CheckBox>
+                                                </Border>
+                                                <Border Style="{StaticResource OptionCard}">
+                                                    <CheckBox Margin="0" x:Name="RestoreOnStart" AutomationProperties.Name="Retomar sessão ao iniciar">
+                                                        <StackPanel>
+                                                            <TextBlock Text="Retomar sessão ao iniciar" TextWrapping="Wrap" FontWeight="SemiBold" Foreground="{StaticResource Light}"/>
+                                                            <TextBlock Style="{StaticResource Hint}" Text="Perguntar se deseja reabrir sites e lives após sair normalmente. As fixadas voltam sempre. Após uma falha, o launcher oferece a recuperação mesmo com a opção desligada."/>
+                                                        </StackPanel>
+                                                    </CheckBox>
+                                                </Border>
+                                                <Border Style="{StaticResource OptionCard}">
+                                                    <CheckBox Margin="0" x:Name="DirectPlay" AutomationProperties.Name="Abrir direto no jogo">
+                                                        <StackPanel VerticalAlignment="Center">
+                                                            <TextBlock Text="Abrir direto no jogo" TextWrapping="Wrap" Foreground="{StaticResource Light}" FontWeight="SemiBold" />
+                                                            <TextBlock Style="{StaticResource Hint}" Text="Após verificar atualizações, pule a tela inicial na próxima abertura." />
+                                                        </StackPanel>
+                                                    </CheckBox>
+                                                </Border>
+                                            </StackPanel>
+                                            <StackPanel Visibility="Collapsed">
+                                                <Border Style="{StaticResource OptionCard}">
+                                                    <DockPanel>
+                                                        <Button DockPanel.Dock="Right" x:Name="Preset" Style="{StaticResource ChoiceButton}" Click="NextChoice" AutomationProperties.Name="Perfil de desempenho" />
+                                                        <StackPanel VerticalAlignment="Center">
+                                                            <TextBlock Text="Perfil de desempenho" TextWrapping="Wrap" Foreground="{StaticResource Light}" FontWeight="SemiBold" />
+                                                            <TextBlock Style="{StaticResource Hint}" Text="Os perfis ajustam memória, animações e frequência de leitura." />
+                                                        </StackPanel>
+                                                    </DockPanel>
+                                                </Border>
+                                                <Border Style="{StaticResource OptionCard}">
+                                                    <DockPanel>
+                                                        <Button DockPanel.Dock="Right" x:Name="Rate" Style="{StaticResource ChoiceButton}" Click="NextChoice" AutomationProperties.Name="Intervalo de leitura" />
+                                                        <StackPanel VerticalAlignment="Center">
+                                                            <TextBlock Text="Intervalo de leitura" TextWrapping="Wrap" Foreground="{StaticResource Light}" FontWeight="SemiBold" />
+                                                            <TextBlock Style="{StaticResource Hint}" Text="Atualiza FPS, CPU, GPU e diagnóstico. A latência é medida a cada 5 segundos." />
+                                                        </StackPanel>
+                                                    </DockPanel>
+                                                </Border>
+                                                <Border Style="{StaticResource OptionCard}">
+                                                    <CheckBox Margin="0" x:Name="Effects" AutomationProperties.Name="Animações da interface">
+                                                        <StackPanel VerticalAlignment="Center">
+                                                            <TextBlock Text="Animações da interface" TextWrapping="Wrap" Foreground="{StaticResource Light}" FontWeight="SemiBold" />
+                                                            <TextBlock Style="{StaticResource Hint}" Text="Use transições suaves nas páginas e nos fundos." />
+                                                        </StackPanel>
+                                                    </CheckBox>
+                                                </Border>
+                                                <Border Style="{StaticResource OptionCard}">
+                                                    <CheckBox x:Name="Acceleration" Margin="0" AutomationProperties.Name="Aceleração gráfica">
+                                                        <StackPanel>
+                                                            <TextBlock Text="Aceleração gráfica" Foreground="{StaticResource Light}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                                            <TextBlock Style="{StaticResource Hint}" Text="Reinicie o launcher para aplicar alterações nesta opção."/>
+                                                        </StackPanel>
+                                                    </CheckBox>
+                                                </Border>
+                                                <Border Style="{StaticResource OptionCard}">
+                                                    <CheckBox x:Name="LowMemory" Margin="0" AutomationProperties.Name="Reduzir uso de memória ao minimizar" Checked="MemoryChanged" Unchecked="MemoryChanged">
+                                                        <StackPanel>
+                                                            <TextBlock Text="Reduzir uso de memória ao minimizar" Foreground="{StaticResource Light}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                                            <TextBlock Style="{StaticResource Hint}" Text="A página pode levar mais tempo para reaparecer."/>
+                                                        </StackPanel>
+                                                    </CheckBox>
+                                                </Border>
+                                                <Border Style="{StaticResource OptionCard}">
+                                                    <StackPanel>
+                                                        <StackPanel VerticalAlignment="Center">
+                                                            <TextBlock Text="Indicadores na barra" TextWrapping="Wrap" Foreground="{StaticResource Light}" FontWeight="SemiBold" />
+                                                            <TextBlock Style="{StaticResource Hint}" Text="FPS da interface e latência até 1.1.1.1. CPU e GPU mostram o uso total do sistema." />
+                                                        </StackPanel>
+                                                        <UniformGrid Columns="2" Margin="0,12,0,0">
+                                                            <CheckBox Margin="0,5,18,5" x:Name="SettingsFps" Content="FPS" Foreground="{StaticResource Light}" IsChecked="{Binding IsChecked, ElementName=FpsSwitch, Mode=TwoWay}" Click="ChangeMetrics" />
+                                                            <CheckBox Margin="18,5,0,5" Content="Latência" Foreground="{StaticResource Light}" IsChecked="{Binding IsChecked, ElementName=PingSwitch, Mode=TwoWay}" Click="ChangeMetrics" />
+                                                            <CheckBox Margin="0,5,18,5" Content="CPU" Foreground="{StaticResource Light}" IsChecked="{Binding IsChecked, ElementName=CpuSwitch, Mode=TwoWay}" Click="ChangeMetrics" />
+                                                            <CheckBox Margin="18,5,0,5" Content="GPU" Foreground="{StaticResource Light}" IsChecked="{Binding IsChecked, ElementName=GpuSwitch, Mode=TwoWay}" Click="ChangeMetrics" />
+                                                        </UniformGrid>
+                                                    </StackPanel>
+                                                </Border>
+                                                <Border Style="{StaticResource OptionCard}">
+                                                    <StackPanel x:Name="Diagnostics" IsVisibleChanged="DiagnosticVisibility">
+                                                        <StackPanel VerticalAlignment="Center">
+                                                            <TextBlock Text="Diagnóstico do sistema" TextWrapping="Wrap" Foreground="{StaticResource Light}" FontWeight="SemiBold" />
+                                                            <TextBlock Style="{StaticResource Hint}" Text="Uma leitura indisponível aparece como —." />
+                                                        </StackPanel>
+                                                        <DockPanel Margin="0,12,0,0">
+                                                            <TextBlock Text="CPU" Width="50" Foreground="{StaticResource Light}" />
+                                                            <TextBlock x:Name="CpuRead" DockPanel.Dock="Right" Width="60" TextAlignment="Right" Text="—" Foreground="{StaticResource Gold}" />
+                                                            <ProgressBar Height="5" Background="{StaticResource Line}" BorderThickness="0" Foreground="{StaticResource Gold}" x:Name="CpuGauge" />
+                                                        </DockPanel>
+                                                        <DockPanel Margin="0,12,0,0">
+                                                            <TextBlock Text="GPU" Width="50" Foreground="{StaticResource Light}" />
+                                                            <TextBlock x:Name="GpuRead" DockPanel.Dock="Right" Width="60" TextAlignment="Right" Text="—" Foreground="{StaticResource Gold}" />
+                                                            <ProgressBar Height="5" Background="{StaticResource Line}" BorderThickness="0" Foreground="{StaticResource Gold}" x:Name="GpuGauge" />
+                                                        </DockPanel>
+                                                        <DockPanel Margin="0,12,0,0">
+                                                            <TextBlock Text="RAM" Width="50" Foreground="{StaticResource Light}" />
+                                                            <TextBlock x:Name="RamRead" DockPanel.Dock="Right" Width="60" TextAlignment="Right" Text="—" Foreground="{StaticResource Gold}" />
+                                                            <ProgressBar Height="5" Background="{StaticResource Line}" BorderThickness="0" Foreground="{StaticResource Gold}" x:Name="RamGauge" />
+                                                        </DockPanel>
+                                                    </StackPanel>
+                                                </Border>
+                                            </StackPanel>
+                                            <StackPanel Visibility="Collapsed">
+                                                <UniformGrid x:Name="ShortcutCards" Columns="2" Margin="0,4,0,12">
+                                                    <UniformGrid.Resources>
+                                                        <Style TargetType="Border" BasedOn="{StaticResource OptionCard}">
+                                                            <Setter Property="Margin" Value="5,0,5,8"/>
+                                                            <Setter Property="Padding" Value="17,16"/>
+                                                        </Style>
+                                                        <Style TargetType="Button" BasedOn="{StaticResource BaseButton}">
+                                                            <Setter Property="Background" Value="{StaticResource Active}"/>
+                                                            <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
+                                                            <Setter Property="Foreground" Value="{StaticResource Gold}"/>
+                                                            <Setter Property="HorizontalAlignment" Value="Left"/>
+                                                            <Setter Property="MinWidth" Value="116"/>
+                                                            <Setter Property="Height" Value="36"/>
+                                                            <Setter Property="Margin" Value="0,18,0,0"/>
+                                                            <EventSetter Event="Click" Handler="CaptureKey"/>
+                                                            <EventSetter Event="PreviewKeyDown" Handler="AssignKey"/>
+                                                            <EventSetter Event="LostKeyboardFocus" Handler="CancelKey"/>
+                                                        </Style>
+                                                    </UniformGrid.Resources>
+                                                <Border><StackPanel><TextBlock Text="Configurações" Foreground="{StaticResource Light}" FontWeight="SemiBold"/>
+                                                <DockPanel><Button DockPanel.Dock="Right" Style="{StaticResource ChoiceButton}" Content="↺" Width="36" Margin="5,18,0,0" Tag="OptionsKey" Click="ResetKey" ToolTip="Restaurar atalho"/>
+                                                <Button x:Name="OptionsKey" AutomationProperties.Name="Atalho de Configurações" HorizontalAlignment="Stretch"/></DockPanel></StackPanel></Border>
+                                                <Border><StackPanel><TextBlock Text="Ferramentas" Foreground="{StaticResource Light}" FontWeight="SemiBold"/>
+                                                <DockPanel><Button DockPanel.Dock="Right" Style="{StaticResource ChoiceButton}" Content="↺" Width="36" Margin="5,18,0,0" Tag="ToolsKey" Click="ResetKey" ToolTip="Restaurar atalho"/>
+                                                <Button x:Name="ToolsKey" AutomationProperties.Name="Atalho de Ferramentas" HorizontalAlignment="Stretch"/></DockPanel></StackPanel></Border>
+                                                <Border><StackPanel><TextBlock Text="Central de lives" Foreground="{StaticResource Light}" FontWeight="SemiBold"/>
+                                                <DockPanel><Button DockPanel.Dock="Right" Style="{StaticResource ChoiceButton}" Content="↺" Width="36" Margin="5,18,0,0" Tag="LiveKey" Click="ResetKey" ToolTip="Restaurar atalho"/>
+                                                <Button x:Name="LiveKey" AutomationProperties.Name="Atalho de Central de lives" HorizontalAlignment="Stretch"/></DockPanel></StackPanel></Border>
+                                                <Border><StackPanel><TextBlock Text="Wiki" Foreground="{StaticResource Light}" FontWeight="SemiBold"/>
+                                                <DockPanel><Button DockPanel.Dock="Right" Style="{StaticResource ChoiceButton}" Content="↺" Width="36" Margin="5,18,0,0" Tag="WikiKey" Click="ResetKey" ToolTip="Restaurar atalho"/>
+                                                <Button x:Name="WikiKey" AutomationProperties.Name="Atalho de Wiki" HorizontalAlignment="Stretch"/></DockPanel></StackPanel></Border>
+                                                <Border><StackPanel><TextBlock Text="Multiview" Foreground="{StaticResource Light}" FontWeight="SemiBold"/>
+                                                <DockPanel><Button DockPanel.Dock="Right" Style="{StaticResource ChoiceButton}" Content="↺" Width="36" Margin="5,18,0,0" Tag="MultiKey" Click="ResetKey" ToolTip="Restaurar atalho"/>
+                                                <Button x:Name="MultiKey" AutomationProperties.Name="Atalho de Multiview" HorizontalAlignment="Stretch"/></DockPanel></StackPanel></Border>
+                                                <Border><StackPanel><TextBlock Text="Alternar abas" Foreground="{StaticResource Light}" FontWeight="SemiBold"/>
+                                                <DockPanel><Button DockPanel.Dock="Right" Style="{StaticResource ChoiceButton}" Content="↺" Width="36" Margin="5,18,0,0" Tag="CycleKey" Click="ResetKey" ToolTip="Restaurar atalho"/>
+                                                <Button x:Name="CycleKey" AutomationProperties.Name="Atalho de Alternar abas" HorizontalAlignment="Stretch"/></DockPanel></StackPanel></Border>
+                                                </UniformGrid>
+                                                <TextBlock Style="{StaticResource Hint}" Text="Escolha F1 a F12 (exceto F5 e F11), Ctrl + letra, Ctrl + Shift + letra ou Ctrl + Tab. Esc cancela a edição."/>
+                                                <TextBlock Style="{StaticResource Hint}" Foreground="{StaticResource Gold}" Text="Fixos   •   F5  Recarregar      F11  Tela cheia      Esc  Fechar painel"/>
+                                            </StackPanel>
+                                            <StackPanel Visibility="Collapsed">
+                                                <Border Style="{StaticResource OptionCard}">
+                                                    <StackPanel>
+                                                        <TextBlock Text="Integridade do launcher" Foreground="{StaticResource Light}" FontWeight="SemiBold"/>
+                                                        <TextBlock Style="{StaticResource Hint}" Text="Confira os arquivos essenciais e a versão do WebView2."/>
+                                                        <TextBlock x:Name="IntegrityStatus" TextWrapping="Wrap" Foreground="{StaticResource Gold}" Margin="0,10,0,0" FontSize="13"/>
+                                                        <WrapPanel Margin="0,10,0,0">
+                                                            <Button Content="Verificar agora" Click="InspectLauncher" Foreground="{StaticResource Gold}" BorderBrush="{StaticResource Rule}" Margin="0,0,8,5"/>
+                                                            <Button Content="Reparar página inicial" Click="RepairStartPage" Foreground="{StaticResource Gold}" BorderBrush="{StaticResource Rule}" Margin="0,0,8,5"/>
+                                                        </WrapPanel>
+                                                    </StackPanel>
+                                                </Border>
+                                                <Border Style="{StaticResource OptionCard}">
+                                                    <StackPanel>
+                                                        <TextBlock Text="Cache do jogo" Foreground="{StaticResource Light}" FontWeight="SemiBold"/>
+                                                        <TextBlock Style="{StaticResource Hint}" Text="Remove arquivos temporários do jogo e preserva cookies e preferências."/>
+                                                        <TextBlock x:Name="CacheHint" Style="{StaticResource StatusHint}"/>
+                                                        <WrapPanel Margin="0,10,0,0">
+                                                            <Button Content="Limpar cache" Click="ClearGameCache" Foreground="{StaticResource Gold}" BorderBrush="{StaticResource Rule}" Margin="0,0,8,5"/>
+                                                        </WrapPanel>
+                                                    </StackPanel>
+                                                </Border>
+                                                <Border Style="{StaticResource OptionCard}">
+                                                    <StackPanel>
+                                                        <TextBlock Text="Relatar um problema" Foreground="{StaticResource Light}" FontWeight="SemiBold"/>
+                                                        <TextBlock Style="{StaticResource Hint}" Text="Salve um relatório técnico e descreva o que ocorreu. Você escolhe o que enviar pelo GitHub."/>
+                                                        <TextBlock x:Name="SupportHint" Style="{StaticResource StatusHint}"/>
+                                                        <WrapPanel Margin="0,10,0,0">
+                                                            <Button Content="Exportar relatório" Click="ExportSupport" Foreground="{StaticResource Gold}" BorderBrush="{StaticResource Rule}" Margin="0,0,8,5"/>
+                                                            <Button Content="Relatar no GitHub ↗" Click="ReportIssue" Foreground="{StaticResource Gold}" BorderBrush="{StaticResource Rule}" Margin="0,0,8,5"/>
+                                                        </WrapPanel>
+                                                    </StackPanel>
+                                                </Border>
+                                                <Border Style="{StaticResource OptionCard}">
+                                                    <StackPanel>
+                                                        <TextBlock Text="Primeiros passos" Foreground="{StaticResource Light}" FontWeight="SemiBold"/>
+                                                        <TextBlock Style="{StaticResource Hint}" Text="Relembre como usar as abas, a Wiki, as extensões, as lives e os atalhos."/>
+                                                        <WrapPanel Margin="0,10,0,0">
+                                                            <Button x:Name="ReplayButton" Content="Rever guia" Click="ReplayGuide" Foreground="{StaticResource Gold}" BorderBrush="{StaticResource Rule}" Margin="0,0,8,5"/>
+                                                        </WrapPanel>
+                                                    </StackPanel>
+                                                </Border>
+                                            </StackPanel>
+                                            <StackPanel Visibility="Collapsed">
+                                                <Border Style="{StaticResource OptionCard}">
+                                                    <StackPanel>
+                                                        <DockPanel>
+                                                            <TextBlock DockPanel.Dock="Right" Text="{Binding Text, ElementName=VersionText}" Foreground="{StaticResource Gold}"/>
+                                                            <TextBlock Text="Legends Idle Launcher" Foreground="{StaticResource Light}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                                        </DockPanel>
+                                                        <TextBlock Style="{StaticResource Hint}" Text="Aplicativo não oficial para Windows. Interface em WPF com Microsoft Edge WebView2."/>
+                                                    </StackPanel>
+                                                </Border>
+                                                <Border Style="{StaticResource OptionCard}">
+                                                    <StackPanel>
+                                                        <TextBlock Text="Créditos" Foreground="{StaticResource Light}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                                        <TextBlock Style="{StaticResource Hint}" Text="Tipografia Cinzel e Inter. Os fundos de Runeterra são referências locais de teste. Os créditos e links do Wallhaven estão na galeria local do projeto."/>
+                                                    </StackPanel>
+                                                </Border>
+                                            </StackPanel>
+                                        </Grid>
+                                    </StackPanel>
+                                </ScrollViewer>
+                            </DockPanel>
+                        </Grid>
+                    </Grid>
+                </DockPanel>
+            </Grid>
+            </Grid>
+            <local:MultiviewPanel x:Name="Multiview" Visibility="Hidden"/>
+            <DockPanel x:Name="Sites" Visibility="Collapsed" Background="{StaticResource Night}">
+                <DockPanel DockPanel.Dock="Top" Margin="12,4">
+                    <Button x:Name="BrowserVote" DockPanel.Dock="Right" Click="OpenTopIdle" Visibility="Collapsed"
+                            Padding="10,6" Foreground="{StaticResource Gold}" Content="Abrir no navegador ↗"
+                            ToolTip="Abrir o link original do TopIdle para entrar com Google e votar"/>
+                    <Button x:Name="BackSite" Click="GoBackSite" ToolTip="Voltar" AutomationProperties.Name="Voltar no site" Padding="8,6">
+                        <Path Style="{StaticResource Icon}" Data="M10,2 L3,9 10,16 M3,9 H18" Stroke="{StaticResource Gold}" Width="15"/>
+                    </Button>
+                    <Button Click="RefreshSite" ToolTip="Recarregar" AutomationProperties.Name="Recarregar site" Padding="8,6">
+                        <Path Style="{StaticResource Icon}" Data="M17,8 A7,7 0 1 0 17,12 M17,3 V8 H12" Stroke="{StaticResource Gold}" Width="15"/>
+                    </Button>
+                    <TextBlock x:Name="SiteDomain" Margin="12,0,12,0" VerticalAlignment="Center" Foreground="{StaticResource Light}" FontSize="13"/>
+                    <TextBlock x:Name="SiteMessage" VerticalAlignment="Center" Foreground="{StaticResource Muted}" TextWrapping="Wrap" FontSize="12"/>
+                </DockPanel>
+                <Grid x:Name="SiteHost"/>
+            </DockPanel>
+            <local:LivePanel x:Name="Lives" Visibility="Collapsed" HorizontalAlignment="Right" Width="350"/>
+            <local:ToolsPanel x:Name="Tools" Visibility="Collapsed" HorizontalAlignment="Right" Width="355"/>
+            <Grid x:Name="Loading" Background="{StaticResource Night}" Visibility="Collapsed">
+                <Image Source="/Assets/LegendsIdle.png" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality">
+                    <Image.OpacityMask>
+                        <RadialGradientBrush RadiusX="0.5" RadiusY="0.5">
+                            <GradientStop Color="White" Offset="0.75"/>
+                            <GradientStop Color="Transparent" Offset="1"/>
+                        </RadialGradientBrush>
+                    </Image.OpacityMask>
+                </Image>
+                <Border VerticalAlignment="Bottom" Padding="0,14,0,16">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                            <GradientStop Color="#00080F19" Offset="0"/>
+                            <GradientStop Color="#FA080F19" Offset="0.4"/>
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <StackPanel>
+                        <TextBlock Text="{Binding Text, ElementName=Status}" FontSize="13" Foreground="{StaticResource Light}"
+                                   TextAlignment="Center" TextWrapping="Wrap" Margin="0,6,0,10"/>
+                        <ProgressBar x:Name="LoadProgress" Height="3" Width="200" Maximum="1" Value="1"
+                                     Foreground="{StaticResource Gold}" Background="{StaticResource Line}" BorderThickness="0"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Grid>
+        </DockPanel>
+        <local:StreamingAccount x:Name="Account" Visibility="Collapsed"/>
+        </Grid>
+        <Popup x:Name="Tour" Placement="Bottom" VerticalOffset="6" AllowsTransparency="True" StaysOpen="True">
+            <Border Background="{StaticResource Rail}" BorderBrush="{StaticResource Gold}" BorderThickness="1" CornerRadius="6" Padding="16,12" Width="294">
+                <StackPanel>
+                    <TextBlock x:Name="TourCount" Foreground="{StaticResource Gold}" FontSize="11" FontWeight="Bold"/>
+                    <TextBlock x:Name="TourTitle" Foreground="{StaticResource Light}" FontWeight="SemiBold" FontSize="16" Margin="0,6"/>
+                    <TextBlock x:Name="TourText" Foreground="{StaticResource Light}" TextWrapping="Wrap" LineHeight="19"/>
+                    <DockPanel Margin="0,14,0,0" LastChildFill="False">
+                        <Button Content="Pular guia" Click="FinishTour" Foreground="{StaticResource Muted}" Padding="3,6"/>
+                        <Button x:Name="TourNext" DockPanel.Dock="Right" Click="NextTour" Padding="12,6" Background="{StaticResource Gold}" Foreground="{StaticResource Night}" FontWeight="SemiBold"/>
+                        <Button x:Name="TourPrevious" DockPanel.Dock="Right" Click="BackTour" Content="Voltar" Margin="0,0,6,0" Padding="6,6" Foreground="{StaticResource Gold}"/>
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+        </Popup>
+    </Grid>
+</Window>
